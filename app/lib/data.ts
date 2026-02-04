@@ -1,5 +1,5 @@
 import { QueryResultRow, sql } from '@vercel/postgres';
-import { User } from './definitions';
+import { Player, User } from './definitions';
 import { unstable_noStore as noStore } from 'next/cache';
 import { cookies } from 'next/headers';
 
@@ -9,7 +9,7 @@ export async function fetchFilteredPlayers(query: string, currentPage: number) {
   try {
     const userId = cookies().get('user')?.value;
     const players = await sql`
-      SELECT *, RANK() OVER (ORDER BY TotalScore DESC) AS rank
+      SELECT *
       FROM players
       WHERE deleted = false AND UserId = ${userId};
     `;
@@ -29,14 +29,23 @@ export async function fetchAllPlayers() {
   try {
     const userId = cookies().get('user')?.value;
     const players = await sql`
-      SELECT *, RANK() OVER (ORDER BY TotalScore DESC) AS rank
+      SELECT *
       FROM players
       WHERE deleted = false AND UserId = ${userId};
     `;
     const playersWithRank = players.rows.map((player: any) => ({
       ...player,
-      rank: parseInt(player.rank),
+      totalscore:0,
+      rawscore: 0,
+      games: 0,
+      firstnum: 0,
+      secondnum: 0,
+      thirdnum: 0,  
+      fourthnum: 0,
+      maxscore: -100000,
+      rank: 0,
     }));
+    
     return playersWithRank;
   } catch (error) {
     console.error('Database Error:', error);

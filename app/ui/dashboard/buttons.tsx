@@ -79,11 +79,10 @@ export function CreatePlayer() {
               </button>
               <button
                 type="submit"
-                className={`rounded-md ${
-                  isLoading
+                className={`rounded-md ${isLoading
                     ? 'cursor-not-allowed bg-gray-400'
                     : 'bg-blue-500 hover:bg-blue-600'
-                } px-4 py-2 text-white`}
+                  } px-4 py-2 text-white`}
                 disabled={isLoading || !playerName.trim()}
               >
                 {isLoading ? '登録中...' : '登録'}
@@ -313,29 +312,29 @@ export function RegisterGame({
   // GameResultオブジェクトからResultsを作成
   const initialResults: Result[] = isEditMode
     ? [
-        {
-          id: gameResult!.eastplayer,
-          score: (gameResult!.eastplayerscore / 100).toString(),
-        },
-        {
-          id: gameResult!.southplayer,
-          score: (gameResult!.southplayerscore / 100).toString(),
-        },
-        {
-          id: gameResult!.westplayer,
-          score: (gameResult!.westplayerscore / 100).toString(),
-        },
-        {
-          id: gameResult!.northplayer,
-          score: (gameResult!.northplayerscore / 100).toString(),
-        },
-      ]
+      {
+        id: gameResult!.eastplayer,
+        score: (gameResult!.eastplayerscore / 100).toString(),
+      },
+      {
+        id: gameResult!.southplayer,
+        score: (gameResult!.southplayerscore / 100).toString(),
+      },
+      {
+        id: gameResult!.westplayer,
+        score: (gameResult!.westplayerscore / 100).toString(),
+      },
+      {
+        id: gameResult!.northplayer,
+        score: (gameResult!.northplayerscore / 100).toString(),
+      },
+    ]
     : [
-        { id: '', score: '' },
-        { id: '', score: '' },
-        { id: '', score: '' },
-        { id: '', score: '' },
-      ];
+      { id: '', score: '' },
+      { id: '', score: '' },
+      { id: '', score: '' },
+      { id: '', score: '' },
+    ];
 
   const labels: string[] = [
     '東家プレイヤー',
@@ -510,11 +509,10 @@ export function RegisterGame({
             </div>
           ))}
           <div
-            className={`mb-4 rounded-md p-2 text-center font-bold ${
-              totalScore !== startPoints * 4
+            className={`mb-4 rounded-md p-2 text-center font-bold ${totalScore !== startPoints * 4
                 ? 'bg-red-100 text-red-700'
                 : 'bg-green-100 text-green-700'
-            }`}
+              }`}
             role="status"
           >
             合計点: {totalScore} / 残り: {startPoints * 4 - totalScore}
@@ -537,11 +535,10 @@ export function RegisterGame({
             </button>
             <button
               type="submit"
-              className={`inline-flex justify-center rounded-md border border-transparent px-4 py-2 text-sm font-medium text-white shadow-sm ${
-                totalScore === startPoints * 4 && !isLoading
+              className={`inline-flex justify-center rounded-md border border-transparent px-4 py-2 text-sm font-medium text-white shadow-sm ${totalScore === startPoints * 4 && !isLoading
                   ? 'bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2'
                   : 'cursor-not-allowed bg-gray-400'
-              }`}
+                }`}
               disabled={totalScore !== startPoints * 4 || isLoading}
             >
               {isLoading
@@ -549,8 +546,8 @@ export function RegisterGame({
                   ? '更新中...'
                   : '登録中...'
                 : isEditMode
-                ? '更新'
-                : '登録'}
+                  ? '更新'
+                  : '登録'}
             </button>
           </div>
         </form>

@@ -29,118 +29,152 @@ export default function Table({
   useEffect(() => {
     if (!players || !gameResults) return;
 
-    const calculatedPlayers = players.map((player) => {
-      let totalscore = 0 + player.deposition;
-      let rawscore = 0;
-      let games = 0;
-      let firstnum = 0;
-      let secondnum = 0;
-      let thirdnum = 0;
-      let fourthnum = 0;
-      let maxscore = -100000;
+    const playerNameById = new Map(
+      players.map((player) => [player.id, player.name]),
+    );
+    const playersByName = new Map<string, Player>();
 
-      gameResults.forEach((game) => {
-        const gamePlayers = [
-          { id: game.eastplayer, score: game.eastplayerscore },
-          { id: game.southplayer, score: game.southplayerscore },
-          { id: game.westplayer, score: game.westplayerscore },
-          { id: game.northplayer, score: game.northplayerscore },
-        ];
-
-        const playerInGame = gamePlayers.find((p) => p.id === player.id);
-
-        if (playerInGame) {
-          games++;
-          rawscore += (playerInGame.score - startPoints) / 1000;
-
-          const sortedGamePlayers = [...gamePlayers].sort(
-            (a, b) => b.score - a.score,
-          );
-
-          const RANKING_POINTS = [
-            rankingPoints * 1.5 + bonusPoints * 4,
-            rankingPoints * 0.5,
-            rankingPoints * -0.5,
-            rankingPoints * -1.5,
-          ];
-
-          const playersWithPoints: any[] = sortedGamePlayers.map((p) => ({
-            ...p,
-          }));
-
-          let rank = 1;
-          playersWithPoints[0].rank = rank;
-          playersWithPoints[0].point =
-            (playersWithPoints[0].score +
-              RANKING_POINTS[0] -
-              bonusPoints -
-              startPoints) /
-            1000;
-
-          for (let i = 1; i < playersWithPoints.length; i++) {
-            if (playersWithPoints[i].score === playersWithPoints[i - 1].score) {
-              playersWithPoints[i].rank = rank;
-              const averageRankingPoint =
-                (RANKING_POINTS[rank - 1] + RANKING_POINTS[rank]) / 2;
-
-              playersWithPoints[i].point =
-                (playersWithPoints[i].score +
-                  averageRankingPoint -
-                  bonusPoints -
-                  startPoints) /
-                1000;
-              playersWithPoints[i - 1].point =
-                (playersWithPoints[i - 1].score +
-                  averageRankingPoint -
-                  bonusPoints -
-                  startPoints) /
-                1000;
-              rank++;
-            } else {
-              rank++;
-              playersWithPoints[i].rank = rank;
-              playersWithPoints[i].point =
-                (playersWithPoints[i].score +
-                  RANKING_POINTS[rank - 1] -
-                  bonusPoints -
-                  startPoints) /
-                1000;
-            }
-          }
-
-          const thisPlayerResult = playersWithPoints.find(
-            (p) => p.id === player.id,
-          );
-
-          if (thisPlayerResult) {
-            const gameTotalScore = thisPlayerResult.point;
-            const playerRank = thisPlayerResult.rank;
-
-            if (playerRank === 1) firstnum++;
-            else if (playerRank === 2) secondnum++;
-            else if (playerRank === 3) thirdnum++;
-            else fourthnum++;
-
-            totalscore += gameTotalScore;
-            if (playerInGame.score > maxscore) {
-              maxscore = playerInGame.score;
-            }
-          }
-        }
-      });
-
-      return {
-        ...player,
-        totalscore,
-        rawscore,
-        games,
-        firstnum,
-        secondnum,
-        thirdnum,
-        fourthnum,
-        maxscore,
-      };
+    players.forEach((player) => {
+      const existing = playersByName.get(player.name);
+      if (existing) {
+        existing.deposition += player.deposition;
+      } else {
+        playersByName.set(player.name, { ...player });
+      }
     });
+
+    const calculatedPlayers = Array.from(playersByName.values()).map(
+      (player) => {
+        let totalscore = 0 + player.deposition;
+        let rawscore = 0;
+        let games = 0;
+        let firstnum = 0;
+        let secondnum = 0;
+        let thirdnum = 0;
+        let fourthnum = 0;
+        let maxscore = -100000;
+
+        gameResults.forEach((game) => {
+          const gamePlayers: { id: string; name: string; score: number }[] = [
+            {
+              id: game.eastplayer,
+              name: playerNameById.get(game.eastplayer) || '',
+              score: game.eastplayerscore,
+            },
+            {
+              id: game.southplayer,
+              name: playerNameById.get(game.southplayer) || '',
+              score: game.southplayerscore,
+            },
+            {
+              id: game.westplayer,
+              name: playerNameById.get(game.westplayer) || '',
+              score: game.westplayerscore,
+            },
+            {
+              id: game.northplayer,
+              name: playerNameById.get(game.northplayer) || '',
+              score: game.northplayerscore,
+            },
+          ].filter(
+            (p): p is { id: string; name: string; score: number } => p.name !== '',
+          );
+
+          const playerInGame = gamePlayers.find((p) => p.name === player.name);
+
+          if (playerInGame) {
+            games++;
+            rawscore += (playerInGame.score - startPoints) / 1000;
+
+            const sortedGamePlayers = [...gamePlayers].sort(
+              (a, b) => b.score - a.score,
+            );
+
+            const RANKING_POINTS = [
+              rankingPoints * 1.5 + bonusPoints * 4,
+              rankingPoints * 0.5,
+              rankingPoints * -0.5,
+              rankingPoints * -1.5,
+            ];
+
+            const playersWithPoints: any[] = sortedGamePlayers.map((p) => ({
+              ...p,
+            }));
+
+            let rank = 1;
+            playersWithPoints[0].rank = rank;
+            playersWithPoints[0].point =
+              (playersWithPoints[0].score +
+                RANKING_POINTS[0] -
+                bonusPoints -
+                startPoints) /
+              1000;
+
+            for (let i = 1; i < playersWithPoints.length; i++) {
+              if (playersWithPoints[i].score === playersWithPoints[i - 1].score) {
+                playersWithPoints[i].rank = rank;
+                const averageRankingPoint =
+                  (RANKING_POINTS[rank - 1] + RANKING_POINTS[rank]) / 2;
+
+                playersWithPoints[i].point =
+                  (playersWithPoints[i].score +
+                    averageRankingPoint -
+                    bonusPoints -
+                    startPoints) /
+                  1000;
+                playersWithPoints[i - 1].point =
+                  (playersWithPoints[i - 1].score +
+                    averageRankingPoint -
+                    bonusPoints -
+                    startPoints) /
+                  1000;
+                rank++;
+              } else {
+                rank++;
+                playersWithPoints[i].rank = rank;
+                playersWithPoints[i].point =
+                  (playersWithPoints[i].score +
+                    RANKING_POINTS[rank - 1] -
+                    bonusPoints -
+                    startPoints) /
+                  1000;
+              }
+            }
+
+            const thisPlayerResult = playersWithPoints.find(
+              (p) => p.name === player.name,
+            );
+
+            if (thisPlayerResult) {
+              const gameTotalScore = thisPlayerResult.point;
+              const playerRank = thisPlayerResult.rank;
+
+              if (playerRank === 1) firstnum++;
+              else if (playerRank === 2) secondnum++;
+              else if (playerRank === 3) thirdnum++;
+              else fourthnum++;
+
+              totalscore += gameTotalScore;
+              if (playerInGame.score > maxscore) {
+                maxscore = playerInGame.score;
+              }
+            }
+          }
+        });
+
+        return {
+          ...player,
+          totalscore,
+          rawscore,
+          games,
+          firstnum,
+          secondnum,
+          thirdnum,
+          fourthnum,
+          maxscore,
+        };
+      },
+    );
 
     const minGames = Number(searchParams.get('minGames')) || 0;
     const filteredByGames =
@@ -481,7 +515,7 @@ export default function Table({
             <table className="min-w-full text-gray-900">
               <thead className="rounded-lg bg-gray-100 text-left text-sm font-normal">
                 <tr>
-                  <th scope="col" className="px-3 py-5 font-medium">
+                  <th scope="col" className="px-1 py-2 font-medium">
                     <button
                       onClick={() => handleSort('rank')}
                       className="flex items-center gap-1 transition-colors hover:text-blue-600"
@@ -493,7 +527,7 @@ export default function Table({
                   <th scope="col" className="px-4 py-5 font-medium sm:pl-6">
                     プレイヤー
                   </th>
-                  <th scope="col" className="px-3 py-5 font-medium">
+                  <th scope="col" className="px-1 py-2 font-medium">
                     <button
                       onClick={() => handleSort('totalscore')}
                       className="flex items-center gap-1 transition-colors hover:text-blue-600"
@@ -502,7 +536,7 @@ export default function Table({
                       <LuArrowDownUp className="inline" />
                     </button>
                   </th>
-                  <th scope="col" className="px-3 py-5 font-medium">
+                  <th scope="col" className="px-1 py-2 font-medium">
                     <button
                       onClick={() => handleSort('rawscore')}
                       className="flex items-center gap-1 transition-colors hover:text-blue-600"
@@ -511,7 +545,7 @@ export default function Table({
                       <LuArrowDownUp className="inline" />
                     </button>
                   </th>
-                  <th scope="col" className="px-3 py-5 font-medium">
+                  <th scope="col" className="px-1 py-2 font-medium">
                     <button
                       onClick={() => handleSort('games')}
                       className="flex items-center gap-1 transition-colors hover:text-blue-600"
@@ -520,7 +554,7 @@ export default function Table({
                       <LuArrowDownUp className="inline" />
                     </button>
                   </th>
-                  <th scope="col" className="px-3 py-5 font-medium">
+                  <th scope="col" className="px-1 py-2 font-medium">
                     <button
                       onClick={() => handleSort('avgRank')}
                       className="flex items-center gap-1 transition-colors hover:text-blue-600"
@@ -529,7 +563,7 @@ export default function Table({
                       <LuArrowDownUp className="inline" />
                     </button>
                   </th>
-                  <th scope="col" className="px-3 py-5 font-medium">
+                  <th scope="col" className="px-1 py-2 font-medium">
                     <button
                       onClick={() => handleSort('firstnum')}
                       className="flex items-center gap-1 transition-colors hover:text-blue-600"
@@ -538,7 +572,7 @@ export default function Table({
                       <LuArrowDownUp className="inline" />
                     </button>
                   </th>
-                  <th scope="col" className="px-3 py-5 font-medium">
+                  <th scope="col" className="px-1 py-2 font-medium">
                     <button
                       onClick={() => handleSort('secondnum')}
                       className="flex items-center gap-1 transition-colors hover:text-blue-600"
@@ -547,7 +581,7 @@ export default function Table({
                       <LuArrowDownUp className="inline" />
                     </button>
                   </th>
-                  <th scope="col" className="px-3 py-5 font-medium">
+                  <th scope="col" className="px-1 py-2 font-medium">
                     <button
                       onClick={() => handleSort('thirdnum')}
                       className="flex items-center gap-1 transition-colors hover:text-blue-600"
@@ -556,7 +590,7 @@ export default function Table({
                       <LuArrowDownUp className="inline" />
                     </button>
                   </th>
-                  <th scope="col" className="px-3 py-5 font-medium">
+                  <th scope="col" className="px-1 py-2 font-medium">
                     <button
                       onClick={() => handleSort('fourthnum')}
                       className="flex items-center gap-1 transition-colors hover:text-blue-600"
@@ -565,7 +599,7 @@ export default function Table({
                       <LuArrowDownUp className="inline" />
                     </button>
                   </th>
-                  <th scope="col" className="px-3 py-5 font-medium">
+                  <th scope="col" className="px-1 py-2 font-medium">
                     <button
                       onClick={() => handleSort('topRatio')}
                       className="flex items-center gap-1 transition-colors hover:text-blue-600"
@@ -574,7 +608,7 @@ export default function Table({
                       <LuArrowDownUp className="inline" />
                     </button>
                   </th>
-                  <th scope="col" className="px-3 py-5 font-medium">
+                  <th scope="col" className="px-1 py-2 font-medium">
                     <button
                       onClick={() => handleSort('winRatio')}
                       className="flex items-center gap-1 transition-colors hover:text-blue-600"
@@ -583,7 +617,7 @@ export default function Table({
                       <LuArrowDownUp className="inline" />
                     </button>
                   </th>
-                  <th scope="col" className="px-3 py-5 font-medium">
+                  <th scope="col" className="px-1 py-2 font-medium">
                     <button
                       onClick={() => handleSort('fourthAvoidanceRatio')}
                       className="flex items-center gap-1 transition-colors hover:text-blue-600"
@@ -592,7 +626,7 @@ export default function Table({
                       <LuArrowDownUp className="inline" />
                     </button>
                   </th>
-                  <th scope="col" className="px-3 py-5 font-medium">
+                  <th scope="col" className="px-1 py-2 font-medium">
                     <button
                       onClick={() => handleSort('maxscore')}
                       className="flex items-center gap-1 transition-colors hover:text-blue-600"
@@ -601,7 +635,7 @@ export default function Table({
                       <LuArrowDownUp className="inline" />
                     </button>
                   </th>
-                  <th scope="col" className="px-3 py-5 font-medium">
+                  <th scope="col" className="px-1 py-2 font-medium">
                     <button
                       onClick={() => handleSort('deposition')}
                       className="flex items-center gap-1 transition-colors hover:text-blue-600"
@@ -618,7 +652,7 @@ export default function Table({
                     key={player.id}
                     className="w-full border-b py-3 text-sm transition-colors last-of-type:border-none hover:bg-gray-50 [&:first-child>td:first-child]:rounded-tl-lg [&:first-child>td:last-child]:rounded-tr-lg [&:last-child>td:first-child]:rounded-bl-lg [&:last-child>td:last-child]:rounded-br-lg"
                   >
-                    <td className="whitespace-nowrap px-3 py-3">
+                    <td className="whitespace-nowrap font-medium ">
                       {player.rank}
                     </td>
                     <td
@@ -627,63 +661,46 @@ export default function Table({
                     >
                       {player.name}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3">
+                    <td className="whitespace-nowrap font-medium ">
                       {player.totalscore.toFixed(1)}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3">
+                    <td className="whitespace-nowrap font-medium ">
                       {player.rawscore.toFixed(1)}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3">
+                    <td className="whitespace-nowrap font-medium ">
                       {player.games}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3">
+                    <td className="whitespace-nowrap font-medium ">
                       {getAvgRank(player)?.toFixed(2)}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3">
+                    <td className="whitespace-nowrap font-medium ">
                       {player.firstnum}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3">
+                    <td className="whitespace-nowrap font-medium ">
                       {player.secondnum}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3">
+                    <td className="whitespace-nowrap font-medium ">
                       {player.thirdnum}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3">
+                    <td className="whitespace-nowrap font-medium ">
                       {player.fourthnum}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3">
+                    <td className="whitespace-nowrap font-medium ">
                       {getTopRatio(player)?.toFixed(1)}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3">
+                    <td className="whitespace-nowrap font-medium ">
                       {getWinRatio(player)?.toFixed(1)}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3">
+                    <td className="whitespace-nowrap font-medium ">
                       {getFourthAvoidanceRatio(player)?.toFixed(1)}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3">
+                    <td className="whitespace-nowrap font-medium ">
                       {player.maxscore !== -100000 ? player.maxscore : null}
                     </td>
-                    <td className="whitespace-nowrap px-3 py-3">
+                    <td className="whitespace-nowrap font-medium ">
                       {player.deposition}
                     </td>
-                    <td className="whitespace-nowrap py-3 pl-6 pr-3">
-                      <div className="flex justify-end gap-3">
-                        <UpdatePlayer
-                          id={player.id}
-                          name={player.name}
-                          totalScore={player.totalscore}
-                          rawScore={player.rawscore}
-                          games={player.games}
-                          firstNum={player.firstnum}
-                          secondNum={player.secondnum}
-                          thirdNum={player.thirdnum}
-                          fourthNum={player.fourthnum}
-                          maxScore={player.maxscore}
-                          deposition={player.deposition}
-                        />
-                        <DeletePlayer id={player.id} name={player.name} />
-                      </div>
-                    </td>
+
                   </tr>
                 ))}
               </tbody>
