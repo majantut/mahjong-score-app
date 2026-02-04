@@ -2,7 +2,7 @@
 import { sql, db } from '@vercel/postgres';
 import { signIn } from '@/auth';
 import { AuthError } from 'next-auth';
-import { GameResult, Result, PlayerStats } from './definitions';
+import { GameResult, Result } from './definitions';
 import { cookies } from 'next/headers';
 import { getUser } from './data';
 import bcrypt from 'bcrypt';
